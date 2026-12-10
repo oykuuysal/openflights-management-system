@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OpenFlights | Airport Form</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+
+        .form-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            margin-top: 25px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            background: #235789;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 24px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: #64748b;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        @media (max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="/">✈ OpenFlights</a>
+
+    <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/airports" class="active">Airports</a>
+        <span>Airlines</span>
+        <span>Aircraft</span>
+        <span>Routes</span>
+        <span>Countries</span>
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <h1 th:text="${editing} ? 'Edit Airport' : 'Add New Airport'">
+        Add New Airport
+    </h1>
+
+    <div class="alert-error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <section class="form-card">
+
+        <form method="post"
+              th:action="${editing} ? @{/airports/update/{id}(id=${editId != null ? editId : airport.airportId()})} : @{/airports/add}">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Airport ID <span class="required">*</span></label>
+
+                    <input type="number"
+                           name="airportId"
+                           min="1"
+                           th:value="${airport.airportId()}"
+                           th:readonly="${editing}"
+                           required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Airport Name <span class="required">*</span></label>
+
+                    <input type="text"
+                           name="airportName"
+                           maxlength="255"
+                           th:value="${airport.airportName()}"
+                           required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>City</label>
+
+                    <input type="text"
+                           name="city"
+                           maxlength="150"
+                           th:value="${airport.city()}">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Country</label>
+
+                    <select name="countryId">
+
+                        <option value="">Select country</option>
+
+                        <option th:each="country : ${countries}"
+                                th:value="${country.id()}"
+                                th:text="${country.name()}"
+                                th:selected="${country.id() == airport.countryId()}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>IATA Code</label>
+
+                    <input type="text"
+                           name="iataCode"
+                           maxlength="3"
+                           th:value="${airport.iataCode()}">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>ICAO Code</label>
+
+                    <input type="text"
+                           name="icaoCode"
+                           maxlength="4"
+                           th:value="${airport.icaoCode()}">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Latitude</label>
+
+                    <input type="number"
+                           name="latitude"
+                           step="any"
+                           min="-90"
+                           max="90"
+                           th:value="${airport.latitude()}">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Longitude</label>
+
+                    <input type="number"
+                           name="longitude"
+                           step="any"
+                           min="-180"
+                           max="180"
+                           th:value="${airport.longitude()}">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Altitude (feet)</label>
+
+                    <input type="number"
+                           name="altitude"
+                           th:value="${airport.altitude()}">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Timezone Offset</label>
+
+                    <input type="number"
+                           name="timezoneOffset"
+                           step="0.01"
+                           min="-12"
+                           max="14"
+                           th:value="${airport.timezoneOffset()}">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>DST</label>
+
+                    <input type="text"
+                           name="dst"
+                           maxlength="1"
+                           th:value="${airport.dst()}">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Timezone Name</label>
+
+                    <input type="text"
+                           name="timezoneName"
+                           maxlength="100"
+                           th:value="${airport.timezoneName()}">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Airport Type</label>
+
+                    <input type="text"
+                           name="airportType"
+                           maxlength="50"
+                           th:value="${airport.airportType()}">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Data Source</label>
+
+                    <input type="text"
+                           name="source"
+                           maxlength="100"
+                           th:value="${airport.source()}">
+
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="btn"
+                        th:text="${editing} ? 'Save Changes' : 'Add Airport'">
+
+                    Save
+
+                </button>
+
+                <a href="/airports" class="btn btn-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    OpenFlights Management System | Database Term Project
+</footer>
+
+</body>
+</html>

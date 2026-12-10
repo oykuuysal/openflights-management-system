@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OpenFlights | Aircraft Form</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+
+        .form-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            margin-top: 25px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            background: white;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            background: #235789;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 24px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: #64748b;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        @media (max-width: 650px) {
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="/">✈ OpenFlights</a>
+
+    <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/airports">Airports</a>
+        <a href="/airlines">Airlines</a>
+        <a href="/aircraft" class="active">Aircraft</a>
+        <span>Routes</span>
+        <span>Countries</span>
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <h1 th:text="${editing} ? 'Edit Aircraft' : 'Add New Aircraft'">
+        Add New Aircraft
+    </h1>
+
+    <div class="alert-error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <section class="form-card">
+
+        <form method="post"
+              th:action="${editing} ? @{/aircraft/update/{id}(id=${editId})} : @{/aircraft/add}">
+
+            <div class="form-grid">
+
+                <div class="form-group" th:if="${editing}">
+
+                    <label>Aircraft ID</label>
+
+                    <input type="number"
+                           th:value="${editId}"
+                           readonly>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>
+                        Aircraft Name <span class="required">*</span>
+                    </label>
+
+                    <input type="text"
+                           name="aircraftName"
+                           maxlength="255"
+                           th:value="${aircraft.aircraftName()}"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>IATA Code</label>
+
+                    <input type="text"
+                           name="iataCode"
+                           maxlength="10"
+                           th:value="${aircraft.iataCode()}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>ICAO Code</label>
+
+                    <input type="text"
+                           name="icaoCode"
+                           maxlength="10"
+                           th:value="${aircraft.icaoCode()}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Manufacturer</label>
+
+                    <input type="text"
+                           name="manufacturer"
+                           maxlength="150"
+                           th:value="${aircraft.manufacturer()}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Passenger Capacity</label>
+
+                    <input type="number"
+                           name="passengerCapacity"
+                           min="1"
+                           th:value="${aircraft.passengerCapacity()}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Aircraft Category</label>
+
+                    <input type="text"
+                           name="aircraftCategory"
+                           maxlength="100"
+                           placeholder="Passenger, Cargo, Military..."
+                           th:value="${aircraft.aircraftCategory()}">
+
+                </div>
+
+                <div class="form-group full-width">
+
+                    <label>Description</label>
+
+                    <textarea name="description"
+                              th:text="${aircraft.description()}"></textarea>
+
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="btn"
+                        th:text="${editing} ? 'Save Changes' : 'Add Aircraft'">
+                    Save
+                </button>
+
+                <a href="/aircraft" class="btn btn-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    OpenFlights Management System | Database Term Project
+</footer>
+
+</body>
+</html>

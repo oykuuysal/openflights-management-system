@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>OpenFlights | User Form</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+        }
+
+        .form-panel {
+            background: white;
+            border-radius: 14px;
+            padding: 30px;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 13px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input[readonly] {
+            background: #f1f5f9;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        .help-text {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #235789;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 22px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-save {
+            background: #15803d;
+        }
+
+        .btn-cancel {
+            background: #64748b;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 650px) {
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-panel {
+                padding: 20px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="/">✈ OpenFlights</a>
+
+    <div class="nav-links">
+
+        <a href="/">Dashboard</a>
+        <a href="/airports">Airports</a>
+        <a href="/airlines">Airlines</a>
+        <a href="/aircraft">Aircraft</a>
+        <a href="/routes">Routes</a>
+        <a href="/countries">Countries</a>
+        <a href="/users" class="active">Users</a>
+
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <section class="page-heading">
+
+        <h1 th:text="${editing ? 'Edit User' : 'Add User'}">
+        </h1>
+
+        <p>Enter the user information below.</p>
+
+    </section>
+
+    <section class="form-panel">
+
+        <div class="alert-error"
+             th:if="${error}"
+             th:text="${error}">
+        </div>
+
+        <form method="post"
+              th:action="${editing} ? @{/users/update/{id}(id=${user.userId()})} : @{/users/save}">
+
+            <div class="form-grid">
+
+                <div class="form-group full-width"
+                     th:if="${editing}">
+
+                    <label>User ID</label>
+
+                    <input type="text"
+                           th:value="${user.userId()}"
+                           readonly>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="firstName">
+
+                        First Name
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <input type="text"
+                           id="firstName"
+                           name="firstName"
+                           th:value="${user.firstName()}"
+                           maxlength="100"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="lastName">
+
+                        Last Name
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <input type="text"
+                           id="lastName"
+                           name="lastName"
+                           th:value="${user.lastName()}"
+                           maxlength="100"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="username">
+
+                        Username
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <input type="text"
+                           id="username"
+                           name="username"
+                           th:value="${user.username()}"
+                           maxlength="100"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="email">
+
+                        Email
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           th:value="${user.email()}"
+                           maxlength="255"
+                           required>
+
+                </div>
+
+                <div class="form-group full-width">
+
+                    <label for="password">
+
+                        Password
+
+                        <span class="required"
+                              th:if="${!editing}">
+                            *
+                        </span>
+
+                    </label>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           minlength="8"
+                           maxlength="128"
+                           autocomplete="new-password"
+                           th:required="${!editing}">
+
+                    <span class="help-text"
+                          th:if="${!editing}">
+
+                        Password must contain at least 8 characters.
+
+                    </span>
+
+                    <span class="help-text"
+                          th:if="${editing}">
+
+                        Leave blank to keep the current password.
+
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="countryId">
+
+                        Country
+
+                    </label>
+
+                    <select id="countryId"
+                            name="countryId">
+
+                        <option value="">
+
+                            Select Country
+
+                        </option>
+
+                        <option th:each="country : ${countries}"
+                                th:value="${country.key}"
+                                th:text="${country.value}"
+                                th:selected="${user.countryId() != null and user.countryId() == country.key}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="role">
+
+                        Role
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <select id="role"
+                            name="role"
+                            required>
+
+                        <option value="user"
+                                th:selected="${user.role() == 'user'}">
+
+                            User
+
+                        </option>
+
+                        <option value="admin"
+                                th:selected="${user.role() == 'admin'}">
+
+                            Admin
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group full-width">
+
+                    <label>Account Status</label>
+
+                    <div class="checkbox-group">
+
+                        <input type="checkbox"
+                               id="isActive"
+                               name="isActive"
+                               value="true"
+                               th:checked="${user.isActive() == true}">
+
+                        <label for="isActive">
+
+                            Active Account
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="btn btn-save"
+                        th:text="${editing ? 'Update User' : 'Save User'}">
+                </button>
+
+                <a href="/users"
+                   class="btn btn-cancel">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+
+    OpenFlights Management System | Database Term Project
+
+</footer>
+
+</body>
+
+</html>

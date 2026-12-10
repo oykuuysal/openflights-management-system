@@ -1,0 +1,161 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f1f5f9;
+    color: #1e293b;
+}
+
+.navbar {
+    background-color: #0f2139;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.logo {
+    color: white;
+    font-size: 26px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.nav-links a,
+.nav-links span {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.nav-links .active {
+    color: #60a5fa;
+}
+
+.container {
+    width: 90%;
+    max-width: 1250px;
+    margin: 35px auto;
+}
+
+.hero {
+    background: linear-gradient(
+        120deg,
+        #0f2139,
+        #235789
+    );
+    color: white;
+    padding: 65px 40px;
+    border-radius: 18px;
+    margin-bottom: 35px;
+}
+
+.hero .subtitle {
+    color: #93c5fd;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 18px;
+}
+
+.hero p {
+    line-height: 1.7;
+    color: #dbeafe;
+}
+
+h2 {
+    margin-bottom: 22px;
+    font-size: 24px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.stat-card {
+    background: white;
+    padding: 28px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+}
+
+.stat-icon {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.stat-card h3 {
+    font-size: 16px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.stat-card p {
+    font-size: 36px;
+    font-weight: bold;
+    color: #16375b;
+}
+
+.about {
+    background: white;
+    border-radius: 14px;
+    padding: 30px;
+    margin-top: 35px;
+    border: 1px solid #e2e8f0;
+}
+
+.about p {
+    color: #64748b;
+    line-height: 1.8;
+    margin-bottom: 10px;
+}
+
+footer {
+    background-color: #0f2139;
+    color: #cbd5e1;
+    text-align: center;
+    padding: 22px;
+    margin-top: 45px;
+    font-size: 14px;
+}
+
+@media (max-width: 850px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+}
+
+@media (max-width: 500px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

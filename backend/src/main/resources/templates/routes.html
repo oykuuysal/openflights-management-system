@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OpenFlights | Routes</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+
+        .navbar {
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .nav-links {
+            flex-wrap: wrap;
+        }
+
+        .account-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .account-name {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .role-badge {
+            background: #334155;
+            color: #dbeafe;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-button {
+            background: #b91c1c;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #991b1b;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p, .record-count {
+            color: #64748b;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #235789;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 22px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            background: #15803d;
+        }
+
+        .btn-edit, .btn-delete, .btn-aircraft {
+            display: inline-block;
+            padding: 8px 13px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .btn-edit {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-aircraft {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .btn-aircraft:hover {
+            background: #bbf7d0;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            min-width: 240px;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .record-count {
+            margin-bottom: 15px;
+        }
+
+        .table-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        table.admin-table {
+            min-width: 1150px;
+        }
+
+        th {
+            background: #0f2139;
+            color: white;
+            text-align: left;
+            padding: 16px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: #eff6ff;
+        }
+
+        .airport-code {
+            color: #235789;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .airport-name {
+            display: block;
+            margin-top: 5px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .direct {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .unknown {
+            color: #64748b;
+        }
+
+        .alert-success, .alert-error {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+    </style>
+
+</head>
+
+<body th:with="isAdmin=${#authentication != null and #authentication.authorities.![authority].contains('ROLE_ADMIN')}">
+
+<nav class="navbar">
+
+    <a class="logo" th:href="@{/}">✈ OpenFlights</a>
+
+    <div class="nav-links">
+
+        <a th:href="@{/}">Dashboard</a>
+
+        <a th:href="@{/airports}">Airports</a>
+
+        <a th:href="@{/airlines}">Airlines</a>
+
+        <a th:href="@{/aircraft}">Aircraft</a>
+
+        <a th:href="@{/routes}" class="active">
+            Routes
+        </a>
+
+        <a th:href="@{/countries}">Countries</a>
+
+        <a th:if="${isAdmin}"
+           th:href="@{/users}">
+            Users
+        </a>
+
+        <a th:href="@{/favorites}">
+            Favorites
+        </a>
+
+    </div>
+
+    <div class="account-section">
+
+        <span class="account-name"
+              th:text="${#authentication.name}">
+            Username
+        </span>
+
+        <span class="role-badge"
+              th:text="${isAdmin ? 'ADMIN' : 'USER'}">
+            ROLE
+        </span>
+
+        <form class="logout-form"
+              th:action="@{/logout}"
+              method="post">
+
+            <button class="logout-button"
+                    type="submit">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <section class="page-heading">
+
+        <h1>Flight Route Management</h1>
+
+        <p>Explore international and domestic flight routes.</p>
+
+    </section>
+
+    <div class="alert-success"
+         th:if="${message}"
+         th:text="${message}">
+    </div>
+
+    <div class="alert-error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <form class="search-form"
+          th:action="@{/routes}"
+          method="get">
+
+        <input type="text"
+               name="search"
+               th:value="${search}"
+               placeholder="Search by airline, airport, city or airport code">
+
+        <button type="submit" class="btn">
+            Search
+        </button>
+
+        <a th:href="@{/routes}" class="btn">
+            Clear
+        </a>
+
+        <a th:if="${isAdmin}"
+           th:href="@{/routes/new}"
+           class="btn btn-add">
+
+            + Add Route
+
+        </a>
+
+    </form>
+
+    <p class="record-count">
+
+        Total records:
+
+        <strong th:text="${totalRecords}">0</strong>
+
+    </p>
+
+    <section class="table-wrapper">
+
+        <table th:classappend="${isAdmin ? 'admin-table' : ''}">
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Airline</th>
+                    <th>Departure Airport</th>
+                    <th>Arrival Airport</th>
+                    <th>Stops</th>
+                    <th>Codeshare</th>
+                    <th>Equipment</th>
+                    <th th:if="${isAdmin}">Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr th:each="route : ${routes}">
+
+                    <td th:text="${route.routeId()}"></td>
+
+                    <td>
+
+                        <strong th:text="${route.airlineName() != null ? route.airlineName() : 'Unknown Airline'}">
+                        </strong>
+
+                        <span class="airport-name airport-code"
+                              th:text="${route.airlineCode()}">
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <span class="airport-code"
+                              th:text="${route.sourceAirportCode()}">
+                        </span>
+
+                        <span class="airport-name"
+                              th:text="${route.sourceAirportName() != null ? route.sourceAirportName() : 'Unknown Airport'}">
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <span class="airport-code"
+                              th:text="${route.destinationAirportCode()}">
+                        </span>
+
+                        <span class="airport-name"
+                              th:text="${route.destinationAirportName() != null ? route.destinationAirportName() : 'Unknown Airport'}">
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <span class="direct"
+                              th:if="${route.stops() != null and route.stops() == 0}">
+                            Nonstop
+                        </span>
+
+                        <span th:if="${route.stops() != null and route.stops() > 0}"
+                              th:text="${route.stops()}">
+                        </span>
+
+                        <span class="unknown"
+                              th:if="${route.stops() == null}">
+                            Unknown
+                        </span>
+
+                    </td>
+
+                    <td th:text="${route.codeshare() == 'Y' ? 'Yes' : 'No'}">
+                    </td>
+
+                    <td th:text="${route.equipment()}">
+                    </td>
+
+                    <td th:if="${isAdmin}">
+
+                        <div class="actions">
+
+                            <a class="btn-edit"
+                               th:href="@{/routes/edit/{id}(id=${route.routeId()})}">
+
+                                Edit
+
+                            </a>
+
+                            <a class="btn-aircraft"
+                               th:href="@{/routes/{id}/aircraft(id=${route.routeId()})}">
+
+                                Manage Aircraft
+
+                            </a>
+
+                            <form method="post"
+                                  th:action="@{/routes/delete/{id}(id=${route.routeId()})}"
+                                  onsubmit="return confirm('Delete this route and its linked favorite and aircraft associations?');">
+
+                                <button type="submit"
+                                        class="btn-delete">
+
+                                    Delete
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(routes)}">
+
+                    <td th:colspan="${isAdmin ? 8 : 7}">
+
+                        No routes found.
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <div class="pagination">
+
+        <a class="btn"
+           th:if="${currentPage > 1}"
+           th:href="@{/routes(search=${search},page=${currentPage - 1})}">
+
+            Previous
+
+        </a>
+
+        <span>
+
+            Page
+
+            <strong th:text="${currentPage}"></strong>
+
+            of
+
+            <strong th:text="${totalPages}"></strong>
+
+        </span>
+
+        <a class="btn"
+           th:if="${currentPage < totalPages}"
+           th:href="@{/routes(search=${search},page=${currentPage + 1})}">
+
+            Next
+
+        </a>
+
+    </div>
+
+</main>
+
+<footer>
+    OpenFlights Management System | Database Term Project
+</footer>
+
+</body>
+</html>

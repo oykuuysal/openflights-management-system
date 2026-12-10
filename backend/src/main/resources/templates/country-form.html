@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OpenFlights | Country Form</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+
+        .form-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            margin-top: 25px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            background: white;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            background: #235789;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 24px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: #64748b;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        @media (max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="/">✈ OpenFlights</a>
+
+    <div class="nav-links">
+
+        <a href="/">Dashboard</a>
+        <a href="/airports">Airports</a>
+        <a href="/airlines">Airlines</a>
+        <a href="/aircraft">Aircraft</a>
+        <span>Routes</span>
+        <a href="/countries" class="active">Countries</a>
+
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <h1 th:text="${editing} ? 'Edit Country' : 'Add New Country'">
+        Add New Country
+    </h1>
+
+    <div class="alert-error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <section class="form-card">
+
+        <form method="post"
+              th:action="${editing} ? @{/countries/update/{id}(id=${editId})} : @{/countries/add}">
+
+            <div class="form-grid">
+
+                <div class="form-group" th:if="${editing}">
+
+                    <label>Country ID</label>
+
+                    <input type="number"
+                           th:value="${editId}"
+                           readonly>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>
+                        Country Name
+                        <span class="required">*</span>
+                    </label>
+
+                    <input type="text"
+                           name="countryName"
+                           maxlength="150"
+                           th:value="${country.countryName()}"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>ISO Code</label>
+
+                    <input type="text"
+                           name="isoCode"
+                           maxlength="2"
+                           th:value="${country.isoCode()}">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>DAFIF Code</label>
+
+                    <input type="text"
+                           name="dafifCode"
+                           maxlength="10"
+                           th:value="${country.dafifCode()}">
+
+                </div>
+
+                <div class="form-group full-width">
+
+                    <label>Description</label>
+
+                    <textarea name="description"
+                              th:text="${country.description()}"></textarea>
+
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="btn"
+                        th:text="${editing} ? 'Save Changes' : 'Add Country'">
+
+                    Save
+
+                </button>
+
+                <a href="/countries" class="btn btn-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    OpenFlights Management System | Database Term Project
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OpenFlights | Favorite Form</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+
+        .navbar {
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .nav-links {
+            flex-wrap: wrap;
+        }
+
+        .account-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .account-name {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .role-badge {
+            background: #334155;
+            color: #dbeafe;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-button {
+            background: #b91c1c;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #991b1b;
+        }
+
+        .form-card {
+            background: white;
+            padding: 32px;
+            border-radius: 14px;
+            max-width: 850px;
+            margin: 30px auto;
+            box-shadow: 0 4px 15px rgba(15, 33, 57, 0.05);
+        }
+
+        .form-card h1 {
+            margin-bottom: 10px;
+            color: #0f2139;
+        }
+
+        .description {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            background: white;
+        }
+
+        .form-group input[readonly] {
+            background: #f1f5f9;
+            color: #475569;
+            cursor: default;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        .help-text {
+            display: block;
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 7px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            color: white;
+            background: #235789;
+            font-size: 15px;
+        }
+
+        .btn-save {
+            background: #15803d;
+        }
+
+        .btn-cancel {
+            background: #64748b;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 650px) {
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" th:href="@{/}">
+        ✈ OpenFlights
+    </a>
+
+    <div class="nav-links">
+
+        <a th:href="@{/}">Dashboard</a>
+
+        <a th:href="@{/airports}">Airports</a>
+
+        <a th:href="@{/airlines}">Airlines</a>
+
+        <a th:href="@{/aircraft}">Aircraft</a>
+
+        <a th:href="@{/routes}">Routes</a>
+
+        <a th:href="@{/countries}">Countries</a>
+
+        <a th:if="${isAdmin}"
+           th:href="@{/users}">
+            Users
+        </a>
+
+        <a th:href="@{/favorites}"
+           class="active">
+            Favorites
+        </a>
+
+    </div>
+
+    <div class="account-section">
+
+        <span class="account-name"
+              th:text="${currentUsername}">
+            Username
+        </span>
+
+        <span class="role-badge"
+              th:text="${isAdmin ? 'ADMIN' : 'USER'}">
+            ROLE
+        </span>
+
+        <form class="logout-form"
+              th:action="@{/logout}"
+              method="post">
+
+            <button class="logout-button"
+                    type="submit">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <a th:href="@{/favorites}" class="btn">
+        ← Back to Favorites
+    </a>
+
+    <section class="form-card">
+
+        <h1 th:text="${editing ? 'Edit Favorite Route' : 'Add Favorite Route'}">
+            Add Favorite Route
+        </h1>
+
+        <p class="description">
+            Save a flight route and organize your travel plans.
+        </p>
+
+        <div class="alert-error"
+             th:if="${error}"
+             th:text="${error}">
+        </div>
+
+        <form method="post"
+              th:action="${editing} ? @{/favorites/update/{id}(id=${favorite.favoriteId()})} : @{/favorites/add}">
+
+            <div class="form-group"
+                 th:if="${editing}">
+
+                <label>Favorite ID</label>
+
+                <input type="text"
+                       th:value="${favorite.favoriteId()}"
+                       readonly>
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group"
+                     th:if="${isAdmin}">
+
+                    <label for="userId">
+                        User <span class="required">*</span>
+                    </label>
+
+                    <select id="userId"
+                            name="userId"
+                            required>
+
+                        <option value="">
+                            Select User
+                        </option>
+
+                        <option th:each="user : ${users}"
+                                th:value="${user.userId()}"
+                                th:text="${user.username()}"
+                                th:selected="${favorite.userId() != null and favorite.userId() == user.userId()}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group"
+                     th:unless="${isAdmin}">
+
+                    <label for="currentUsername">
+                        User
+                    </label>
+
+                    <input type="text"
+                           id="currentUsername"
+                           th:value="${currentUsername}"
+                           readonly>
+
+                    <small class="help-text">
+                        This favorite belongs to your account.
+                    </small>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="routeId">
+                        Route ID <span class="required">*</span>
+                    </label>
+
+                    <input type="number"
+                           id="routeId"
+                           name="routeId"
+                           min="1"
+                           th:value="${favorite.routeId()}"
+                           placeholder="Enter route ID"
+                           required>
+
+                    <small class="help-text">
+
+                        Find a route ID on the
+
+                        <a th:href="@{/routes}"
+                           target="_blank"
+                           rel="noopener">
+                            Routes page
+                        </a>.
+
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="favoriteName">
+                    Favorite Name
+                </label>
+
+                <input type="text"
+                       id="favoriteName"
+                       name="favoriteName"
+                       maxlength="150"
+                       th:value="${favorite.favoriteName()}"
+                       placeholder="Example: Summer Vacation">
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label for="travelPurpose">
+                        Travel Purpose
+                    </label>
+
+                    <input type="text"
+                           id="travelPurpose"
+                           name="travelPurpose"
+                           maxlength="100"
+                           th:value="${favorite.travelPurpose()}"
+                           placeholder="Vacation, Business, Education">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="plannedTravelDate">
+                        Planned Travel Date
+                    </label>
+
+                    <input type="date"
+                           id="plannedTravelDate"
+                           name="plannedTravelDate"
+                           th:value="${favorite.plannedTravelDate()}">
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="priority">
+                    Priority <span class="required">*</span>
+                </label>
+
+                <select id="priority"
+                        name="priority"
+                        required>
+
+                    <option value="1"
+                            th:selected="${favorite.priority() == 1}">
+                        1 - Very Low
+                    </option>
+
+                    <option value="2"
+                            th:selected="${favorite.priority() == 2}">
+                        2 - Low
+                    </option>
+
+                    <option value="3"
+                            th:selected="${favorite.priority() == 3}">
+                        3 - Medium
+                    </option>
+
+                    <option value="4"
+                            th:selected="${favorite.priority() == 4}">
+                        4 - High
+                    </option>
+
+                    <option value="5"
+                            th:selected="${favorite.priority() == 5}">
+                        5 - Very High
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="notes">
+                    Personal Notes
+                </label>
+
+                <textarea id="notes"
+                          name="notes"
+                          th:text="${favorite.notes()}"
+                          placeholder="Add notes about your travel plans..."></textarea>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="btn btn-save"
+                        th:text="${editing ? 'Update Favorite' : 'Save Favorite'}">
+
+                    Save Favorite
+
+                </button>
+
+                <a th:href="@{/favorites}"
+                   class="btn btn-cancel">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    OpenFlights Management System | Database Term Project
+</footer>
+
+</body>
+
+</html>

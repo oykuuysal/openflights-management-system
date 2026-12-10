@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>OpenFlights | Login</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eef3f9;
+            color: #102239;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #102239;
+            color: white;
+            padding: 25px 40px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        .login-card {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(16,34,57,0.10);
+        }
+
+        .plane-icon {
+            text-align: center;
+            font-size: 42px;
+            color: #235789;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #235789;
+            box-shadow: 0 0 0 3px rgba(35,87,137,0.10);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #235789;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #173d63;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .card-footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        footer {
+            background: #102239;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 22px;
+            font-size: 13px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>✈ OpenFlights</h1>
+
+    <p>Global Aviation Database</p>
+
+</header>
+
+<main>
+
+    <div class="login-card">
+
+        <div class="plane-icon">✈</div>
+
+        <h2>Welcome Back</h2>
+
+        <p class="subtitle">
+            Sign in to your OpenFlights account.
+        </p>
+
+        <div class="error"
+             th:if="${param.error}">
+
+            Invalid username or password,
+            or inactive account.
+
+        </div>
+
+        <div class="success"
+             th:if="${param.logout}">
+
+            You have been logged out successfully.
+
+        </div>
+
+        <form th:action="@{/login}" method="post">
+
+            <label for="username">
+                Username
+            </label>
+
+            <input type="text"
+                   id="username"
+                   name="username"
+                   placeholder="Enter your username"
+                   autocomplete="username"
+                   required
+                   autofocus>
+
+            <label for="password">
+                Password
+            </label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Enter your password"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="submit">
+                Sign In
+            </button>
+
+        </form>
+
+        <div class="card-footer">
+            OpenFlights Management System
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+
+    OpenFlights Management System | Database Term Project
+
+</footer>
+
+</body>
+</html>

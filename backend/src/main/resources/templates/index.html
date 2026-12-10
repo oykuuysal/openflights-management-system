@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OpenFlights | Dashboard</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .card-link .stat-card {
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .navbar {
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .nav-links {
+            flex-wrap: wrap;
+        }
+
+        .account-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .account-name {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .role-badge {
+            background: #334155;
+            color: #dbeafe;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-button {
+            background: #b91c1c;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #991b1b;
+        }
+
+        /* Global Flight Map */
+
+        .flight-map-card {
+            background: linear-gradient(
+                135deg,
+                #ffffff 0%,
+                #f0f6fb 100%
+            );
+            border: 1px solid #dbe5ef;
+            border-radius: 16px;
+            padding: 26px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 15px rgba(15, 33, 57, 0.07);
+            overflow: hidden;
+        }
+
+        .flight-map-label {
+            color: #235789;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin: 0 0 10px;
+        }
+
+        .flight-map-title {
+            color: #0f2139;
+            font-size: 30px;
+            font-weight: 700;
+            margin: 0 0 8px;
+        }
+
+        .flight-map-description {
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.6;
+            margin: 0 0 18px;
+        }
+
+        .flight-map-image {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 360px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 650px) {
+
+            .flight-map-card {
+                padding: 18px;
+            }
+
+            .flight-map-title {
+                font-size: 23px;
+            }
+
+            .flight-map-label {
+                font-size: 10px;
+                letter-spacing: 2px;
+            }
+
+            .flight-map-description {
+                font-size: 13px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body th:with="isAdmin=${#authentication != null and #authentication.authorities.![authority].contains('ROLE_ADMIN')}">
+
+    <nav class="navbar">
+
+        <a class="logo" href="/">✈ OpenFlights</a>
+
+        <div class="nav-links">
+
+            <a href="/" class="active">Dashboard</a>
+            <a href="/airports">Airports</a>
+            <a href="/airlines">Airlines</a>
+            <a href="/aircraft">Aircraft</a>
+            <a href="/routes">Routes</a>
+            <a href="/countries">Countries</a>
+
+            <a th:if="${isAdmin}"
+               href="/users">Users</a>
+
+            <a href="/favorites">Favorites</a>
+
+        </div>
+
+        <div class="account-section">
+
+            <span class="account-name"
+                  th:text="${#authentication.name}">
+                Username
+            </span>
+
+            <span class="role-badge"
+                  th:text="${isAdmin ? 'ADMIN' : 'USER'}">
+                ROLE
+            </span>
+
+            <form class="logout-form"
+                  th:action="@{/logout}"
+                  method="post">
+
+                <button class="logout-button"
+                        type="submit">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+    <main class="container">
+
+        <!-- Global Flight Map -->
+
+        <section class="flight-map-card">
+
+            <p class="flight-map-label">
+                GLOBAL FLIGHT MAP
+            </p>
+
+            <h2 class="flight-map-title">
+                Connecting the World.
+            </h2>
+
+            <p class="flight-map-description">
+                An illustration of global aviation
+                and international flight connections.
+            </p>
+
+            <img class="flight-map-image"
+                 th:src="@{/global-flight-map.png}"
+                 alt="Illustrative world map with dashed flight paths,
+                      location markers and airplane silhouettes">
+
+        </section>
+
+        <!-- Existing Hero Section -->
+
+        <section class="hero">
+
+            <p class="subtitle">
+                GLOBAL AVIATION DATABASE
+            </p>
+
+            <h1>Explore the world of aviation.</h1>
+
+            <p>
+                Discover and manage airports, airlines,
+                aircraft models and international flight routes.
+            </p>
+
+        </section>
+
+        <h2>Database Overview</h2>
+
+        <section class="stats-grid">
+
+            <a href="/airports" class="card-link">
+
+                <div class="stat-card">
+                    <div class="stat-icon">📍</div>
+                    <h3>Airports</h3>
+                    <p th:text="${airportCount}">0</p>
+                </div>
+
+            </a>
+
+            <a href="/airlines" class="card-link">
+
+                <div class="stat-card">
+                    <div class="stat-icon">✈️</div>
+                    <h3>Airlines</h3>
+                    <p th:text="${airlineCount}">0</p>
+                </div>
+
+            </a>
+
+            <a href="/routes" class="card-link">
+
+                <div class="stat-card">
+                    <div class="stat-icon">🌐</div>
+                    <h3>Flight Routes</h3>
+                    <p th:text="${routeCount}">0</p>
+                </div>
+
+            </a>
+
+            <a href="/aircraft" class="card-link">
+
+                <div class="stat-card">
+                    <div class="stat-icon">🛫</div>
+                    <h3>Aircraft Models</h3>
+                    <p th:text="${aircraftCount}">0</p>
+                </div>
+
+            </a>
+
+            <a href="/countries" class="card-link">
+
+                <div class="stat-card">
+                    <div class="stat-icon">🌍</div>
+                    <h3>Countries</h3>
+                    <p th:text="${countryCount}">0</p>
+                </div>
+
+            </a>
+
+            <a th:if="${isAdmin}"
+               href="/users"
+               class="card-link">
+
+                <div class="stat-card">
+                    <div class="stat-icon">👤</div>
+                    <h3>Users</h3>
+                    <p th:text="${userCount}">0</p>
+                </div>
+
+            </a>
+
+            <a href="/favorites"
+               class="card-link">
+
+                <div class="stat-card">
+                    <div class="stat-icon">⭐</div>
+                    <h3>Favorite Routes</h3>
+                    <p>Manage Favorites</p>
+                </div>
+
+            </a>
+
+        </section>
+
+        <section class="about">
+
+            <h2>About OpenFlights</h2>
+
+            <p>
+                OpenFlights is a database-driven aviation
+                management application developed using
+                Java, Spring Boot, JDBC and MySQL.
+            </p>
+
+            <p>
+                The application uses historical OpenFlights
+                data and does not provide live flight tracking.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        OpenFlights Management System | Database Term Project
+    </footer>
+
+</body>
+</html>

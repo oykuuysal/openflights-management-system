@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenFlights | Route Form</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+        .form-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            margin-top: 25px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            background: #235789;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-cancel {
+            background: #64748b;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a class="logo" href="/">✈ OpenFlights</a>
+
+    <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/airports">Airports</a>
+        <a href="/airlines">Airlines</a>
+        <a href="/aircraft">Aircraft</a>
+        <a href="/routes" class="active">Routes</a>
+        <a href="/countries">Countries</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <h1 th:text="${editing == true} ? 'Edit Route' : 'Add New Route'">
+        Add New Route
+    </h1>
+
+    <p>Manage flight route information.</p>
+
+    <div class="alert-error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <section class="form-card">
+
+        <form method="post"
+              th:action="${editing == true} ? @{/routes/update/{id}(id=${editId})} : @{/routes/add}">
+
+            <div class="form-grid">
+
+                <div class="form-group"
+                     th:if="${editing == true}">
+
+                    <label>Route ID</label>
+
+                    <input type="number"
+                           th:value="${editId}"
+                           readonly>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>
+                        Airline
+                        <span class="required">*</span>
+                    </label>
+
+                    <select name="airlineId" required>
+
+                        <option value="">Select Airline</option>
+
+                        <option th:each="airline : ${airlines}"
+                                th:value="${airline.id()}"
+                                th:selected="${selectedAirline == airline.id()}"
+                                th:text="${airline.name() + ' (' + (airline.code() != null ? airline.code() : '-') + ')'}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Departure Airport
+                        <span class="required">*</span>
+                    </label>
+
+                    <select name="sourceAirportId" required>
+
+                        <option value="">
+                            Select Departure Airport
+                        </option>
+
+                        <option th:each="airport : ${airports}"
+                                th:value="${airport.id()}"
+                                th:selected="${selectedSource == airport.id()}"
+                                th:text="${airport.name() + ' (' + (airport.code() != null ? airport.code() : '-') + ')'}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Arrival Airport
+                        <span class="required">*</span>
+                    </label>
+
+                    <select name="destinationAirportId" required>
+
+                        <option value="">
+                            Select Arrival Airport
+                        </option>
+
+                        <option th:each="airport : ${airports}"
+                                th:value="${airport.id()}"
+                                th:selected="${selectedDestination == airport.id()}"
+                                th:text="${airport.name() + ' (' + (airport.code() != null ? airport.code() : '-') + ')'}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Stops</label>
+
+                    <input type="number"
+                           name="stops"
+                           min="0"
+                           th:value="${selectedStops != null ? selectedStops : 0}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Codeshare</label>
+
+                    <select name="codeshare">
+
+                        <option value="N"
+                                th:selected="${selectedCodeshare != 'Y'}">
+                            No
+                        </option>
+
+                        <option value="Y"
+                                th:selected="${selectedCodeshare == 'Y'}">
+                            Yes
+                        </option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="btn"
+                        th:text="${editing == true} ? 'Save Changes' : 'Add Route'">
+                    Add Route
+                </button>
+
+                <a href="/routes" class="btn btn-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    OpenFlights Management System | Database Term Project
+</footer>
+
+</body>
+</html>

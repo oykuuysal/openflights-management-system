@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>OpenFlights | Route Aircraft</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 14px;
+        }
+
+        .route-info {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .route-display {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            text-align: center;
+            gap: 20px;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+
+        .airport-code {
+            font-size: 35px;
+            color: #235789;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .plane-icon {
+            font-size: 36px;
+            color: #235789;
+        }
+
+        .assign-form {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            flex: 1;
+            min-width: 200px;
+            padding: 13px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-size: 15px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #235789;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            background: #15803d;
+        }
+
+        .btn-remove {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #102339;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:hover td {
+            background: #eff6ff;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .record-count {
+            color: #64748b;
+            margin-top: 15px;
+        }
+
+        .back-link {
+            margin-bottom: 25px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="/">✈ OpenFlights</a>
+
+    <div class="nav-links">
+
+        <a href="/">Dashboard</a>
+        <a href="/airports">Airports</a>
+        <a href="/airlines">Airlines</a>
+        <a href="/aircraft">Aircraft</a>
+        <a href="/routes" class="active">Routes</a>
+        <a href="/countries">Countries</a>
+
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <section class="page-heading">
+
+        <h1>Route Aircraft Management</h1>
+
+        <p>Manage aircraft models assigned to this route.</p>
+
+    </section>
+
+    <div class="back-link">
+
+        <a href="/routes" class="btn">
+            ← Back to Routes
+        </a>
+
+    </div>
+
+    <div class="alert-success"
+         th:if="${message}"
+         th:text="${message}">
+    </div>
+
+    <div class="alert-error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <section class="panel">
+
+        <div class="route-info">
+
+            Route ID:
+            <strong th:text="${route.routeId()}"></strong>
+
+            |
+
+            Airline:
+            <strong th:text="${route.airlineName()}"></strong>
+
+        </div>
+
+        <div class="route-display">
+
+            <div>
+
+                <div class="airport-code"
+                     th:text="${route.sourceAirportCode()}">
+                </div>
+
+                <div th:text="${route.sourceAirportName()}">
+                </div>
+
+            </div>
+
+            <div class="plane-icon">✈</div>
+
+            <div>
+
+                <div class="airport-code"
+                     th:text="${route.destinationAirportCode()}">
+                </div>
+
+                <div th:text="${route.destinationAirportName()}">
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Assign Aircraft</h2>
+
+        <form class="assign-form"
+              method="post"
+              th:action="@{/routes/{id}/aircraft/add(id=${route.routeId()})}">
+
+            <select name="aircraftId" required>
+
+                <option value="">Select Aircraft Model</option>
+
+                <option th:each="item : ${availableAircraft}"
+                        th:value="${item.id()}"
+                        th:text="${item.name() + ' (' + (item.iataCode() != null ? item.iataCode() : '-') + ')'}">
+                </option>
+
+            </select>
+
+            <button class="btn btn-add"
+                    type="submit">
+                + Assign Aircraft
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Assigned Aircraft</h2>
+
+        <p class="record-count">
+
+            Total assigned aircraft:
+
+            <strong th:text="${#lists.size(assignedAircraft)}">
+                0
+            </strong>
+
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Aircraft Model</th>
+                        <th>IATA</th>
+                        <th>ICAO</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="item : ${assignedAircraft}">
+
+                        <td th:text="${item.id()}"></td>
+
+                        <td th:text="${item.name()}"></td>
+
+                        <td th:text="${item.iataCode()}"></td>
+
+                        <td th:text="${item.icaoCode()}"></td>
+
+                        <td>
+
+                            <form method="post"
+                                  th:action="@{/routes/{id}/aircraft/remove(id=${route.routeId()})}"
+                                  onsubmit="return confirm('Remove this aircraft from the route?');">
+
+                                <input type="hidden"
+                                       name="aircraftId"
+                                       th:value="${item.id()}">
+
+                                <button type="submit"
+                                        class="btn-remove">
+                                    Remove
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(assignedAircraft)}">
+
+                        <td colspan="5">
+                            No aircraft assigned to this route.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    OpenFlights Management System | Database Term Project
+</footer>
+
+</body>
+</html>

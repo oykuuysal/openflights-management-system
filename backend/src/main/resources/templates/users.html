@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>OpenFlights | Users</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+
+        .navbar {
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .nav-links {
+            flex-wrap: wrap;
+        }
+
+        .account-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .account-name {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .role-badge {
+            background: #334155;
+            color: #dbeafe;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-button {
+            background: #b91c1c;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #991b1b;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p, .record-count {
+            color: #64748b;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #235789;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 22px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            background: #15803d;
+        }
+
+        .btn-edit, .btn-delete {
+            padding: 8px 13px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .btn-edit {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .record-count {
+            margin-bottom: 15px;
+        }
+
+        .table-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #0f2139;
+            color: white;
+            text-align: left;
+            padding: 16px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: #eff6ff;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .active-user {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .inactive-user {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .role-admin {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .role-user {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+
+        .alert-success, .alert-error {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+    </style>
+
+</head>
+
+<body th:with="isAdmin=${#authentication != null and #authentication.authorities.![authority].contains('ROLE_ADMIN')}">
+
+<nav class="navbar">
+
+    <a class="logo" th:href="@{/}">✈ OpenFlights</a>
+
+    <div class="nav-links">
+
+        <a th:href="@{/}">Dashboard</a>
+
+        <a th:href="@{/airports}">Airports</a>
+
+        <a th:href="@{/airlines}">Airlines</a>
+
+        <a th:href="@{/aircraft}">Aircraft</a>
+
+        <a th:href="@{/routes}">Routes</a>
+
+        <a th:href="@{/countries}">Countries</a>
+
+        <a th:if="${isAdmin}"
+           th:href="@{/users}"
+           class="active">
+            Users
+        </a>
+
+        <a th:href="@{/favorites}">
+            Favorites
+        </a>
+
+    </div>
+
+    <div class="account-section">
+
+        <span class="account-name"
+              th:text="${#authentication.name}">
+            Username
+        </span>
+
+        <span class="role-badge"
+              th:text="${isAdmin ? 'ADMIN' : 'USER'}">
+            ROLE
+        </span>
+
+        <form class="logout-form"
+              th:action="@{/logout}"
+              method="post">
+
+            <button class="logout-button"
+                    type="submit">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+<main class="container">
+
+    <section class="page-heading">
+
+        <h1>User Management</h1>
+
+        <p>Explore and manage registered users.</p>
+
+    </section>
+
+    <div class="alert-success"
+         th:if="${message}"
+         th:text="${message}">
+    </div>
+
+    <div class="alert-error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <form class="search-form"
+          th:action="@{/users}"
+          method="get">
+
+        <input type="text"
+               name="search"
+               th:value="${search}"
+               placeholder="Search by ID, name, username, email or country">
+
+        <button type="submit" class="btn">
+            Search
+        </button>
+
+        <a th:href="@{/users}" class="btn">
+            Clear
+        </a>
+
+        <a th:if="${isAdmin}"
+           th:href="@{/users/new}"
+           class="btn btn-add">
+
+            + Add User
+
+        </a>
+
+    </form>
+
+    <p class="record-count">
+
+        Total records:
+
+        <strong th:text="${totalRecords}">0</strong>
+
+    </p>
+
+    <section class="table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Country</th>
+                    <th>Role</th>
+                    <th>Active</th>
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr th:each="user : ${users}">
+
+                    <td th:text="${user.userId()}"></td>
+
+                    <td th:text="${user.firstName() + ' ' + user.lastName()}">
+                    </td>
+
+                    <td th:text="${user.username()}"></td>
+
+                    <td th:text="${user.email()}"></td>
+
+                    <td th:text="${user.countryName() != null ? user.countryName() : '-'}">
+                    </td>
+
+                    <td>
+
+                        <span class="role-admin"
+                              th:if="${user.role() == 'admin'}">
+                            Admin
+                        </span>
+
+                        <span class="role-user"
+                              th:if="${user.role() == 'user'}">
+                            User
+                        </span>
+
+                        <span th:if="${user.role() == null}">
+                            Unknown
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <span class="active-user"
+                              th:if="${user.isActive() == true}">
+                            Yes
+                        </span>
+
+                        <span class="inactive-user"
+                              th:if="${user.isActive() == false}">
+                            No
+                        </span>
+
+                        <span th:if="${user.isActive() == null}">
+                            Unknown
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div class="actions">
+
+                            <a class="btn-edit"
+                               th:if="${isAdmin}"
+                               th:href="@{/users/edit/{id}(id=${user.userId()})}">
+
+                                Edit
+
+                            </a>
+
+                            <form method="post"
+                                  th:if="${isAdmin and user.username() != #authentication.name}"
+                                  th:action="@{/users/delete/{id}(id=${user.userId()})}"
+                                  onsubmit="return confirm('Delete this user and all linked favorite routes?');">
+
+                                <button type="submit"
+                                        class="btn-delete">
+
+                                    Delete
+
+                                </button>
+
+                            </form>
+
+                            <span th:if="${user.username() == #authentication.name}"
+                                  style="color: #64748b; font-size: 12px;">
+
+                                Current account
+
+                            </span>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(users)}">
+
+                    <td colspan="8">
+
+                        No users found.
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <div class="pagination">
+
+        <a class="btn"
+           th:if="${currentPage > 1}"
+           th:href="@{/users(search=${search},page=${currentPage - 1})}">
+
+            Previous
+
+        </a>
+
+        <span>
+
+            Page
+
+            <strong th:text="${currentPage}"></strong>
+
+            of
+
+            <strong th:text="${totalPages}"></strong>
+
+        </span>
+
+        <a class="btn"
+           th:if="${currentPage < totalPages}"
+           th:href="@{/users(search=${search},page=${currentPage + 1})}">
+
+            Next
+
+        </a>
+
+    </div>
+
+</main>
+
+<footer>
+
+    OpenFlights Management System | Database Term Project
+
+</footer>
+
+</body>
+
+</html>
